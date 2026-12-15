@@ -61,6 +61,8 @@ python demo_cuc_events/app.py
 | `/signup/<int:activity_id>` | GET/POST | 报名表单（含服务端校验） |
 | `/api/events` | GET | 返回活动列表 JSON 接口 |
 
+首页支持关键词搜索：搜索框按活动名称、地点、主办方和简介匹配，也可通过 `/?q=关键词` 直接访问。
+
 报名数据保存在 `demo_cuc_events/data/signups.json`（首次报名后自动生成，已加入 `.gitignore`，不会提交到仓库）。预置活动数据均为教学演示虚构内容，不对应任何真实活动。
 
 更详细的课堂说明见 [demo_cuc_events/README.md](demo_cuc_events/README.md)。
