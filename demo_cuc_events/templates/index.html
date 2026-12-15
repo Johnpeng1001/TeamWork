@@ -2,6 +2,13 @@
 {% block content %}
 <h1>近期校园活动（共 {{ activities|length }} 个）</h1>
 
+<form class="card search-form" method="GET" action="{{ url_for('index') }}">
+    <input name="q" value="{{ keyword }}" placeholder="按活动名称 / 地点 / 主办方搜索">
+    <button class="btn" type="submit">搜索</button>
+    {% if keyword %}<a class="btn" href="{{ url_for('index') }}" style="background:#888;">清除</a>{% endif %}
+</form>
+{% if keyword %}<p>搜索“{{ keyword }}”的结果：共 {{ activities|length }} 个活动</p>{% endif %}
+
 {% for a in activities %}
 <div class="card">
     <h2>{{ a.name }}</h2>
@@ -13,5 +20,7 @@
     <p>{{ a.intro }}</p>
     <a class="btn" href="{{ url_for('detail', activity_id=a.id) }}">查看详情 / 报名 →</a>
 </div>
+{% else %}
+<div class="card"><p>没有找到匹配的活动，换个关键词试试。</p></div>
 {% endfor %}
 {% endblock %}

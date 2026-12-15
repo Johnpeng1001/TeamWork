@@ -39,16 +39,25 @@ def save_json(path, data):
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
-# ---------- 路由1：首页 = 活动列表 ----------
+# ---------- 路由1：首页 = 活动列表（支持关键词搜索） ----------
 @app.route("/")
 def index():
     activities = load_json(ACT_FILE, [])
     signups = load_json(SIGNUP_FILE, [])
+    keyword = request.args.get("q", "").strip()
+    if keyword:  # 按名称、地点、主办方、简介做不区分大小写的包含搜索
+        kw = keyword.lower()
+        activities = [
+            a for a in activities
+            if kw in a["name"].lower() or kw in a["place"].lower()
+            or kw in a["host"].lower() or kw in a["intro"].lower()
+        ]
     # 统计每个活动的报名人数，传给模板显示
     counts = {}
     for s in signups:
         counts[s["activity_id"]] = counts.get(s["activity_id"], 0) + 1
-    return render_template("index.html", activities=activities, counts=counts)
+    return render_template("index.html", activities=activities, counts=counts,
+                           keyword=keyword)
 
 
 # ---------- 路由2：活动详情（动态路由，URL里带活动编号） ----------
