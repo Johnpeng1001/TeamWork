@@ -9,6 +9,7 @@
 """
 import json
 import os
+import threading
 
 from flask import (Flask, flash, redirect, render_template, request,
                    url_for)
@@ -19,6 +20,9 @@ SIGNUP_FILE = os.path.join(BASE_DIR, "data", "signups.json")
 
 app = Flask(__name__)
 app.secret_key = "cuc-demo-secret"  # flash消息需要，课堂演示用
+
+# 报名时用锁把“读取-检查-写入”串行化，避免并发提交突破名额上限
+SIGNUP_LOCK = threading.Lock()
 
 
 # ---------- 数据读写（复用第4讲文件操作 + JSON 知识） ----------
@@ -39,16 +43,35 @@ def save_json(path, data):
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
+# ---------- 名额上限相关（新功能） ----------
+def get_capacity(activity):
+    """返回活动名额上限；未设置或不是正整数时返回 None，表示不限名额"""
+    capacity = activity.get("capacity")
+    if isinstance(capacity, int) and capacity > 0:
+        return capacity
+    return None
+
+
+def signup_stats(activity, signups):
+    """统计某个活动的报名人数，并计算名额上限、剩余名额、是否已满"""
+    registered = sum(1 for s in signups if s["activity_id"] == activity["id"])
+    capacity = get_capacity(activity)
+    return {
+        "signup_count": registered,
+        "capacity": capacity,
+        "remaining": None if capacity is None else max(capacity - registered, 0),
+        "full": capacity is not None and registered >= capacity,
+    }
+
+
 # ---------- 路由1：首页 = 活动列表 ----------
 @app.route("/")
 def index():
     activities = load_json(ACT_FILE, [])
     signups = load_json(SIGNUP_FILE, [])
-    # 统计每个活动的报名人数，传给模板显示
-    counts = {}
-    for s in signups:
-        counts[s["activity_id"]] = counts.get(s["activity_id"], 0) + 1
-    return render_template("index.html", activities=activities, counts=counts)
+    # 统计每个活动的报名人数、名额上限及剩余名额，传给模板显示
+    stats = {a["id"]: signup_stats(a, signups) for a in activities}
+    return render_template("index.html", activities=activities, stats=stats)
 
 
 # ---------- 路由2：活动详情（动态路由，URL里带活动编号） ----------
@@ -64,7 +87,9 @@ def detail(activity_id):
         return render_template("404.html"), 404
     signups = load_json(SIGNUP_FILE, [])
     members = [s["name"] for s in signups if s["activity_id"] == activity_id]
-    return render_template("activity.html", activity=activity, members=members)
+    stats = signup_stats(activity, signups)
+    return render_template("activity.html", activity=activity, members=members,
+                           stats=stats)
 
 
 # ---------- 路由3：报名（GET显示表单 / POST处理提交） ----------
@@ -86,29 +111,43 @@ def signup(activity_id):
         elif len(student_id) != 11 or not student_id.isdigit():
             flash("报名失败：学号应为11位数字（中传学号规则）", "error")
         else:
-            signups = load_json(SIGNUP_FILE, [])
-            dup = [s for s in signups
-                   if s["activity_id"] == activity_id and s["student_id"] == student_id]
-            if dup:
-                flash("报名失败：该学号已经报过名了，不要重复报名～", "error")
-            else:
-                signups.append({"activity_id": activity_id,
-                                "name": name,
-                                "student_id": student_id,
-                                "college": college})
-                save_json(SIGNUP_FILE, signups)
-                flash("报名成功！我们会在活动前短信通知你。", "success")
+            with SIGNUP_LOCK:
+                signups = load_json(SIGNUP_FILE, [])
+                dup = [s for s in signups
+                       if s["activity_id"] == activity_id and s["student_id"] == student_id]
+                stats = signup_stats(activity, signups)
+                if dup:
+                    flash("报名失败：该学号已经报过名了，不要重复报名～", "error")
+                elif stats["full"]:
+                    flash(f"报名失败：该活动名额已满（上限 {stats['capacity']} 人）。", "error")
+                else:
+                    signups.append({"activity_id": activity_id,
+                                    "name": name,
+                                    "student_id": student_id,
+                                    "college": college})
+                    save_json(SIGNUP_FILE, signups)
+                    flash("报名成功！我们会在活动前短信通知你。", "success")
         return redirect(url_for("detail", activity_id=activity_id))
 
     # GET：显示报名表单
-    return render_template("activity.html", activity=activity, members=[])
+    signups = load_json(SIGNUP_FILE, [])
+    members = [s["name"] for s in signups if s["activity_id"] == activity_id]
+    stats = signup_stats(activity, signups)
+    return render_template("activity.html", activity=activity, members=members,
+                           stats=stats)
 
 
 # ---------- 路由4：JSON接口（给手机App/小程序用的数据格式） ----------
 @app.route("/api/events")
 def api_events():
     activities = load_json(ACT_FILE, [])
-    return {"code": 0, "count": len(activities), "events": activities}
+    signups = load_json(SIGNUP_FILE, [])
+    events = []
+    for a in activities:
+        event = dict(a)
+        event.update(signup_stats(a, signups))
+        events.append(event)
+    return {"code": 0, "count": len(events), "events": events}
 
 
 # ---------- 自定义404页面 ----------

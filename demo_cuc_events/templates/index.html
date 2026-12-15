@@ -3,12 +3,14 @@
 <h1>近期校园活动（共 {{ activities|length }} 个）</h1>
 
 {% for a in activities %}
+{% set s = stats[a.id] %}
 <div class="card">
     <h2>{{ a.name }}</h2>
     <p>
         <span class="tag">{{ a.date }}</span>
         <span class="tag">{{ a.place }}</span>
-        <span class="tag">已报名 {{ counts.get(a.id, 0) }} 人</span>
+        <span class="tag">已报名 {{ s.signup_count }}{% if s.capacity %} / {{ s.capacity }}{% endif %} 人</span>
+        {% if s.full %}<span class="tag">名额已满</span>{% endif %}
     </p>
     <p>{{ a.intro }}</p>
     <a class="btn" href="{{ url_for('detail', activity_id=a.id) }}">查看详情 / 报名 →</a>
