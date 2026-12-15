@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="text-align:center; padding:60px;">
+    <h1 style="color:#c62828;">404</h1>
+    <p>哎呀，你访问的活动不存在或已被删除。</p>
+    <a class="btn" href="{{ url_for('index') }}">返回活动列表</a>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>近期校园活动（共 {{ activities|length }} 个）</h1>
+
+{% for a in activities %}
+<div class="card">
+    <h2>{{ a.name }}</h2>
+    <p>
+        <span class="tag">{{ a.date }}</span>
+        <span class="tag">{{ a.place }}</span>
+        <span class="tag">已报名 {{ counts.get(a.id, 0) }} 人</span>
+    </p>
+    <p>{{ a.intro }}</p>
+    <a class="btn" href="{{ url_for('detail', activity_id=a.id) }}">查看详情 / 报名 →</a>
+</div>
+{% endfor %}
+{% endblock %}

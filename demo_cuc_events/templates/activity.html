@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h2>{{ activity.name }}</h2>
+    <p>
+        <span class="tag">{{ activity.date }}</span>
+        <span class="tag">{{ activity.place }}</span>
+        <span class="tag">主办方：{{ activity.host }}</span>
+    </p>
+    <p>{{ activity.intro }}</p>
+    {% if members %}
+    <p><b>已报名同学：</b>{{ members|join("、") }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>填写报名信息</h3>
+    <form method="POST" action="{{ url_for('signup', activity_id=activity.id) }}">
+        <p><label>姓名：</label><input name="name" placeholder="请输入真实姓名"></p>
+        <p><label>学号：</label><input name="student_id" placeholder="11位数字（中传学号）"></p>
+        <p><label>学院：</label>
+            <select name="college">
+                <option value="">-- 请选择学院 --</option>
+                <option>新闻学院</option>
+                <option>电视学院</option>
+                <option>信息与通信工程学院</option>
+                <option>计算机与网络空间安全学院</option>
+                <option>动画与数字艺术学院</option>
+                <option>经济与管理学院</option>
+                <option>其他学院</option>
+            </select>
+        </p>
+        <button class="btn" type="submit">提交报名</button>
+    </form>
+</div>
+{% endblock %}
