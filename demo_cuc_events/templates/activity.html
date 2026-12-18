@@ -33,4 +33,14 @@
         <button class="btn" type="submit">提交报名</button>
     </form>
 </div>
+
+{% if members %}
+<div class="card">
+    <h3>已报名？取消报名</h3>
+    <form method="POST" action="{{ url_for('cancel_signup', activity_id=activity.id) }}">
+        <p><label>学号：</label><input name="student_id" placeholder="请输入报名时使用的11位学号"></p>
+        <button class="btn" type="submit" style="background:#c62828;">取消报名</button>
+    </form>
+</div>
+{% endif %}
 {% endblock %}

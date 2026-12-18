@@ -59,8 +59,9 @@ python demo_cuc_events/app.py
 | `/` | GET | 活动列表首页 |
 | `/activity/<int:activity_id>` | GET | 活动详情 |
 | `/signup/<int:activity_id>` | GET/POST | 报名表单（含服务端校验） |
+| `/cancel/<int:activity_id>` | POST | 取消报名（凭报名学号） |
 | `/api/events` | GET | 返回活动列表 JSON 接口 |
 
-报名数据保存在 `demo_cuc_events/data/signups.json`（首次报名后自动生成，已加入 `.gitignore`，不会提交到仓库）。预置活动数据均为教学演示虚构内容，不对应任何真实活动。
+活动详情页支持取消报名：输入报名时使用的11位学号即可删除对应报名记录，报名人数统计会同步更新。报名数据保存在 `demo_cuc_events/data/signups.json`（首次报名后自动生成，已加入 `.gitignore`，不会提交到仓库）。预置活动数据均为教学演示虚构内容，不对应任何真实活动。
 
 更详细的课堂说明见 [demo_cuc_events/README.md](demo_cuc_events/README.md)。
