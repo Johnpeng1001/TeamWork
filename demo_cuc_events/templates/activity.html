@@ -8,12 +8,24 @@
         <span class="tag">主办方：{{ activity.host }}</span>
     </p>
     <p>{{ activity.intro }}</p>
+    <p><b>报名名额：</b>
+        {% if stats.capacity %}
+        {{ stats.signup_count }} / {{ stats.capacity }} 人
+        {% if stats.full %}（名额已满）{% else %}（剩余 {{ stats.remaining }} 个名额）{% endif %}
+        {% else %}
+        不限
+        {% endif %}
+    </p>
     {% if members %}
     <p><b>已报名同学：</b>{{ members|join("、") }}</p>
     {% endif %}
 </div>
 
 <div class="card">
+    {% if stats.full %}
+    <h3>名额已满</h3>
+    <p>该活动报名名额已达上限，暂时无法继续报名。</p>
+    {% else %}
     <h3>填写报名信息</h3>
     <form method="POST" action="{{ url_for('signup', activity_id=activity.id) }}">
         <p><label>姓名：</label><input name="name" placeholder="请输入真实姓名"></p>
@@ -32,5 +44,6 @@
         </p>
         <button class="btn" type="submit">提交报名</button>
     </form>
+    {% endif %}
 </div>
 {% endblock %}

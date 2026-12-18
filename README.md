@@ -61,6 +61,8 @@ python demo_cuc_events/app.py
 | `/signup/<int:activity_id>` | GET/POST | 报名表单（含服务端校验） |
 | `/api/events` | GET | 返回活动列表 JSON 接口 |
 
+每个活动可在 `demo_cuc_events/data/activities.json` 中用 `capacity` 字段设置报名名额上限，名额已满时页面与服务端都会阻止继续报名。
+
 报名数据保存在 `demo_cuc_events/data/signups.json`（首次报名后自动生成，已加入 `.gitignore`，不会提交到仓库）。预置活动数据均为教学演示虚构内容，不对应任何真实活动。
 
 更详细的课堂说明见 [demo_cuc_events/README.md](demo_cuc_events/README.md)。
