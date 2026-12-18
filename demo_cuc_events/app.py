@@ -104,7 +104,32 @@ def signup(activity_id):
     return render_template("activity.html", activity=activity, members=[])
 
 
-# ---------- 路由4：JSON接口（给手机App/小程序用的数据格式） ----------
+# ---------- 路由4：取消报名（根据活动编号和学号删除报名记录） ----------
+@app.route("/cancel/<int:activity_id>", methods=["POST"])
+def cancel_signup(activity_id):
+    activities = load_json(ACT_FILE, [])
+    activity = next((a for a in activities if a["id"] == activity_id), None)
+    if activity is None:
+        return render_template("404.html"), 404
+
+    student_id = request.form.get("student_id", "").strip()
+    if len(student_id) != 11 or not student_id.isdigit():
+        flash("取消失败：学号应为11位数字（中传学号规则）", "error")
+        return redirect(url_for("detail", activity_id=activity_id))
+
+    signups = load_json(SIGNUP_FILE, [])
+    remaining = [s for s in signups
+                 if not (s["activity_id"] == activity_id
+                         and s["student_id"] == student_id)]
+    if len(remaining) == len(signups):
+        flash("取消失败：没有找到该学号在本活动的报名记录。", "error")
+    else:
+        save_json(SIGNUP_FILE, remaining)
+        flash("取消报名成功！期待下次活动再见。", "success")
+    return redirect(url_for("detail", activity_id=activity_id))
+
+
+# ---------- 路由5：JSON接口（给手机App/小程序用的数据格式） ----------
 @app.route("/api/events")
 def api_events():
     activities = load_json(ACT_FILE, [])
